@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             id="Def_AdmisionPosgrado"
+             targetNamespace="http://uclm.es/ineg/admision"
+             exporter="Claude" exporterVersion="2.0">
+
+  <collaboration id="Collab_Admision">
+    <participant id="Pool_Admision" name="Universidad - Admisión a Máster Universitario" processRef="Proc_Admision"/>
+    <participant id="Pool_Registro" name="Registro externo de universidades (servicio web)" processRef="Proc_Registro"/>
+    <messageFlow id="MF_Consulta" name="Consulta universidad de origen" sourceRef="SP_EvaluarTitulo" targetRef="Pool_Registro"/>
+    <messageFlow id="MF_Respuesta" name="Datos de la universidad" sourceRef="Pool_Registro" targetRef="SP_EvaluarTitulo"/>
+  </collaboration>
+
+  <process id="Proc_Admision" name="Admisión a Máster Universitario" isExecutable="true">
+    <laneSet id="LaneSet_1">
+      <lane id="Lane_Estudiante" name="Estudiante">
+        <flowNodeRef>Start_Solicitud</flowNodeRef>
+        <flowNodeRef>UT_Cumplimentar</flowNodeRef>
+        <flowNodeRef>MT_EnviarDocumentacion</flowNodeRef>
+        <flowNodeRef>UT_Subsanar</flowNodeRef>
+        <flowNodeRef>Timer_Plazo</flowNodeRef>
+        <flowNodeRef>End_Desistida</flowNodeRef>
+      </lane>
+      <lane id="Lane_OAA" name="Oficina de Admisiones (OAA)">
+        <flowNodeRef>UT_RevisarCompletitud</flowNodeRef>
+        <flowNodeRef>GW_Completo</flowNodeRef>
+        <flowNodeRef>GW_ParSplit</flowNodeRef>
+        <flowNodeRef>UT_VerificarIngles</flowNodeRef>
+        <flowNodeRef>GW_ParJoin</flowNodeRef>
+        <flowNodeRef>GW_Requisitos</flowNodeRef>
+        <flowNodeRef>GW_MergeResolucion</flowNodeRef>
+        <flowNodeRef>GW_IncSplit</flowNodeRef>
+        <flowNodeRef>SCR_Email</flowNodeRef>
+        <flowNodeRef>MT_Carta</flowNodeRef>
+        <flowNodeRef>GW_IncJoin</flowNodeRef>
+        <flowNodeRef>GW_Admitido</flowNodeRef>
+        <flowNodeRef>End_Admitido</flowNodeRef>
+        <flowNodeRef>End_Rechazado</flowNodeRef>
+      </lane>
+      <lane id="Lane_ORA" name="Oficina de Reconocimientos (ORA)">
+        <flowNodeRef>SP_EvaluarTitulo</flowNodeRef>
+      </lane>
+      <lane id="Lane_CAP" name="Comisión Académica (CAP)">
+        <flowNodeRef>UT_ResolverCAP</flowNodeRef>
+      </lane>
+    </laneSet>
+
+    <!-- Estudiante -->
+    <startEvent id="Start_Solicitud" name="Inicio de solicitud"/>
+    <userTask id="UT_Cumplimentar" name="Cumplimentar solicitud online"/>
+    <manualTask id="MT_EnviarDocumentacion" name="Enviar documentación firmada por correo postal"/>
+    <userTask id="UT_Subsanar" name="Subsanar documentación"/>
+    <boundaryEvent id="Timer_Plazo" name="10 días sin subsanar" attachedToRef="UT_Subsanar" cancelActivity="true">
+      <timerEventDefinition id="TimerDef_1">
+        <timeDuration xsi:type="tFormalExpression">P10D</timeDuration>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <endEvent id="End_Desistida" name="Solicitud desistida"/>
+
+    <!-- OAA -->
+    <userTask id="UT_RevisarCompletitud" name="Revisar completitud del expediente"/>
+    <exclusiveGateway id="GW_Completo" name="¿Expediente completo?"/>
+    <parallelGateway id="GW_ParSplit"/>
+    <userTask id="UT_VerificarIngles" name="Verificar acreditación de inglés"/>
+    <parallelGateway id="GW_ParJoin"/>
+    <exclusiveGateway id="GW_Requisitos" name="¿Cumple requisitos de acceso?"/>
+    <exclusiveGateway id="GW_MergeResolucion"/>
+    <inclusiveGateway id="GW_IncSplit" name="Canales de notificación"/>
+    <scriptTask id="SCR_Email" name="Enviar email con la resolución"/>
+    <manualTask id="MT_Carta" name="Enviar carta oficial de admisión"/>
+    <inclusiveGateway id="GW_IncJoin"/>
+    <exclusiveGateway id="GW_Admitido" name="¿Admitido?"/>
+    <endEvent id="End_Admitido" name="Candidato admitido"/>
+    <endEvent id="End_Rechazado" name="Solicitud rechazada"/>
+
+    <!-- ORA: subproceso -->
+    <subProcess id="SP_EvaluarTitulo" name="Evaluar título de acceso">
+      <startEvent id="SP_Start" name="Inicio evaluación"/>
+      <serviceTask id="ST_ConsultarUniversidad" name="Consultar registro de universidades (servicio web)"/>
+      <userTask id="UT_EvaluarEquivalencia" name="Evaluar equivalencia del título"/>
+      <endEvent id="SP_End" name="Título evaluado"/>
+      <sequenceFlow id="S01" sourceRef="SP_Start" targetRef="ST_ConsultarUniversidad"/>
+      <sequenceFlow id="S02" sourceRef="ST_ConsultarUniversidad" targetRef="UT_EvaluarEquivalencia"/>
+      <sequenceFlow id="S03" sourceRef="UT_EvaluarEquivalencia" targetRef="SP_End"/>
+    </subProcess>
+
+    <!-- CAP -->
+    <userTask id="UT_ResolverCAP" name="Resolver admisión en sesión de la CAP"/>
+
+    <!-- Flujos -->
+    <sequenceFlow id="F01" sourceRef="Start_Solicitud" targetRef="UT_Cumplimentar"/>
+    <sequenceFlow id="F02" sourceRef="UT_Cumplimentar" targetRef="MT_EnviarDocumentacion"/>
+    <sequenceFlow id="F03" sourceRef="MT_EnviarDocumentacion" targetRef="UT_RevisarCompletitud"/>
+    <sequenceFlow id="F04" sourceRef="UT_RevisarCompletitud" targetRef="GW_Completo"/>
+    <sequenceFlow id="F05" name="No" sourceRef="GW_Completo" targetRef="UT_Subsanar">
+      <conditionExpression xsi:type="tFormalExpression">DocumentacionCompleta = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F06" sourceRef="UT_Subsanar" targetRef="UT_RevisarCompletitud"/>
+    <sequenceFlow id="F07" sourceRef="Timer_Plazo" targetRef="End_Desistida"/>
+    <sequenceFlow id="F08" name="Sí" sourceRef="GW_Completo" targetRef="GW_ParSplit">
+      <conditionExpression xsi:type="tFormalExpression">DocumentacionCompleta = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F09" sourceRef="GW_ParSplit" targetRef="SP_EvaluarTitulo"/>
+    <sequenceFlow id="F10" sourceRef="GW_ParSplit" targetRef="UT_VerificarIngles"/>
+    <sequenceFlow id="F12" sourceRef="SP_EvaluarTitulo" targetRef="GW_ParJoin"/>
+    <sequenceFlow id="F13" sourceRef="UT_VerificarIngles" targetRef="GW_ParJoin"/>
+    <sequenceFlow id="F14" sourceRef="GW_ParJoin" targetRef="GW_Requisitos"/>
+    <sequenceFlow id="F16" name="Sí" sourceRef="GW_Requisitos" targetRef="UT_ResolverCAP">
+      <conditionExpression xsi:type="tFormalExpression">CumpleRequisitos = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F17" name="No" sourceRef="GW_Requisitos" targetRef="GW_MergeResolucion">
+      <conditionExpression xsi:type="tFormalExpression">CumpleRequisitos = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F18" sourceRef="UT_ResolverCAP" targetRef="GW_MergeResolucion"/>
+    <sequenceFlow id="F19" sourceRef="GW_MergeResolucion" targetRef="GW_IncSplit"/>
+    <sequenceFlow id="F20" name="Siempre" sourceRef="GW_IncSplit" targetRef="SCR_Email">
+      <conditionExpression xsi:type="tFormalExpression">true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F21" name="Si admitido" sourceRef="GW_IncSplit" targetRef="MT_Carta">
+      <conditionExpression xsi:type="tFormalExpression">Admitido = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F22" sourceRef="SCR_Email" targetRef="GW_IncJoin"/>
+    <sequenceFlow id="F23" sourceRef="MT_Carta" targetRef="GW_IncJoin"/>
+    <sequenceFlow id="F24" sourceRef="GW_IncJoin" targetRef="GW_Admitido"/>
+    <sequenceFlow id="F25" name="Sí" sourceRef="GW_Admitido" targetRef="End_Admitido">
+      <conditionExpression xsi:type="tFormalExpression">Admitido = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="F26" name="No" sourceRef="GW_Admitido" targetRef="End_Rechazado">
+      <conditionExpression xsi:type="tFormalExpression">Admitido = false</conditionExpression>
+    </sequenceFlow>
+  </process>
+
+  <process id="Proc_Registro" name="Registro externo de universidades" isExecutable="false"/>
+
+  <!-- Diagrama principal -->
+  <bpmndi:BPMNDiagram id="Diagram_Main" name="Admisión a Máster Universitario">
+    <bpmndi:BPMNPlane id="Plane_Main" bpmnElement="Collab_Admision">
+      <bpmndi:BPMNShape id="Pool_Admision_di" bpmnElement="Pool_Admision" isHorizontal="true">
+        <dc:Bounds x="100" y="50" width="1920" height="720"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Estudiante_di" bpmnElement="Lane_Estudiante" isHorizontal="true">
+        <dc:Bounds x="130" y="50" width="1890" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_OAA_di" bpmnElement="Lane_OAA" isHorizontal="true">
+        <dc:Bounds x="130" y="210" width="1890" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ORA_di" bpmnElement="Lane_ORA" isHorizontal="true">
+        <dc:Bounds x="130" y="450" width="1890" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CAP_di" bpmnElement="Lane_CAP" isHorizontal="true">
+        <dc:Bounds x="130" y="610" width="1890" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Registro_di" bpmnElement="Pool_Registro" isHorizontal="true">
+        <dc:Bounds x="100" y="830" width="1920" height="90"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Solicitud_di" bpmnElement="Start_Solicitud"><dc:Bounds x="170" y="115" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_Cumplimentar_di" bpmnElement="UT_Cumplimentar"><dc:Bounds x="240" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MT_EnviarDocumentacion_di" bpmnElement="MT_EnviarDocumentacion"><dc:Bounds x="400" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_Subsanar_di" bpmnElement="UT_Subsanar"><dc:Bounds x="685" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Plazo_di" bpmnElement="Timer_Plazo"><dc:Bounds x="780" y="115" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Desistida_di" bpmnElement="End_Desistida"><dc:Bounds x="860" y="115" width="30" height="30"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="UT_RevisarCompletitud_di" bpmnElement="UT_RevisarCompletitud"><dc:Bounds x="560" y="255" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Completo_di" bpmnElement="GW_Completo" isMarkerVisible="true"><dc:Bounds x="720" y="270" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="690" y="318" width="100" height="35"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_ParSplit_di" bpmnElement="GW_ParSplit"><dc:Bounds x="800" y="270" width="40" height="40"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_VerificarIngles_di" bpmnElement="UT_VerificarIngles"><dc:Bounds x="960" y="255" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_ParJoin_di" bpmnElement="GW_ParJoin"><dc:Bounds x="1200" y="270" width="40" height="40"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Requisitos_di" bpmnElement="GW_Requisitos" isMarkerVisible="true"><dc:Bounds x="1280" y="270" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="1245" y="222" width="110" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeResolucion_di" bpmnElement="GW_MergeResolucion" isMarkerVisible="true"><dc:Bounds x="1440" y="270" width="40" height="40"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_IncSplit_di" bpmnElement="GW_IncSplit"><dc:Bounds x="1520" y="270" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="1490" y="228" width="100" height="35"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SCR_Email_di" bpmnElement="SCR_Email"><dc:Bounds x="1600" y="255" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MT_Carta_di" bpmnElement="MT_Carta"><dc:Bounds x="1600" y="360" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_IncJoin_di" bpmnElement="GW_IncJoin"><dc:Bounds x="1740" y="270" width="40" height="40"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Admitido_di" bpmnElement="GW_Admitido" isMarkerVisible="true"><dc:Bounds x="1820" y="270" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="1800" y="240" width="80" height="20"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Admitido_di" bpmnElement="End_Admitido"><dc:Bounds x="1920" y="275" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rechazado_di" bpmnElement="End_Rechazado"><dc:Bounds x="1920" y="380" width="30" height="30"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="SP_EvaluarTitulo_di" bpmnElement="SP_EvaluarTitulo" isExpanded="false"><dc:Bounds x="960" y="495" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_ResolverCAP_di" bpmnElement="UT_ResolverCAP"><dc:Bounds x="1245" y="655" width="110" height="70"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01"><di:waypoint x="200" y="130"/><di:waypoint x="240" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02"><di:waypoint x="350" y="130"/><di:waypoint x="400" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03"><di:waypoint x="455" y="165"/><di:waypoint x="455" y="290"/><di:waypoint x="560" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04"><di:waypoint x="670" y="290"/><di:waypoint x="720" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05"><di:waypoint x="740" y="270"/><di:waypoint x="740" y="165"/><bpmndi:BPMNLabel><dc:Bounds x="745" y="200" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06"><di:waypoint x="685" y="130"/><di:waypoint x="615" y="130"/><di:waypoint x="615" y="255"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07"><di:waypoint x="810" y="130"/><di:waypoint x="860" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08"><di:waypoint x="760" y="290"/><di:waypoint x="800" y="290"/><bpmndi:BPMNLabel><dc:Bounds x="765" y="272" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09"><di:waypoint x="820" y="310"/><di:waypoint x="820" y="530"/><di:waypoint x="960" y="530"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="840" y="290"/><di:waypoint x="960" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1090" y="530"/><di:waypoint x="1220" y="530"/><di:waypoint x="1220" y="310"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1070" y="290"/><di:waypoint x="1200" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1240" y="290"/><di:waypoint x="1280" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="1300" y="310"/><di:waypoint x="1300" y="655"/><bpmndi:BPMNLabel><dc:Bounds x="1306" y="330" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="1320" y="290"/><di:waypoint x="1440" y="290"/><bpmndi:BPMNLabel><dc:Bounds x="1360" y="272" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="1355" y="690"/><di:waypoint x="1460" y="690"/><di:waypoint x="1460" y="310"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><di:waypoint x="1480" y="290"/><di:waypoint x="1520" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20"><di:waypoint x="1560" y="290"/><di:waypoint x="1600" y="290"/><bpmndi:BPMNLabel><dc:Bounds x="1562" y="270" width="45" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21"><di:waypoint x="1540" y="310"/><di:waypoint x="1540" y="395"/><di:waypoint x="1600" y="395"/><bpmndi:BPMNLabel><dc:Bounds x="1475" y="345" width="60" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22"><di:waypoint x="1710" y="290"/><di:waypoint x="1740" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23"><di:waypoint x="1710" y="395"/><di:waypoint x="1760" y="395"/><di:waypoint x="1760" y="310"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24"><di:waypoint x="1780" y="290"/><di:waypoint x="1820" y="290"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25"><di:waypoint x="1860" y="290"/><di:waypoint x="1920" y="290"/><bpmndi:BPMNLabel><dc:Bounds x="1870" y="272" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26"><di:waypoint x="1840" y="310"/><di:waypoint x="1840" y="395"/><di:waypoint x="1920" y="395"/><bpmndi:BPMNLabel><dc:Bounds x="1846" y="345" width="25" height="15"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Consulta_di" bpmnElement="MF_Consulta"><di:waypoint x="1000" y="565"/><di:waypoint x="1000" y="830"/><bpmndi:BPMNLabel><dc:Bounds x="900" y="770" width="95" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Respuesta_di" bpmnElement="MF_Respuesta"><di:waypoint x="1050" y="830"/><di:waypoint x="1050" y="565"/><bpmndi:BPMNLabel><dc:Bounds x="1058" y="770" width="95" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <!-- Diagrama del subproceso -->
+  <bpmndi:BPMNDiagram id="Diagram_SP" name="Evaluar título de acceso">
+    <bpmndi:BPMNPlane id="Plane_SP" bpmnElement="SP_EvaluarTitulo">
+      <bpmndi:BPMNShape id="SP_Start_di" bpmnElement="SP_Start"><dc:Bounds x="150" y="115" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_ConsultarUniversidad_di" bpmnElement="ST_ConsultarUniversidad"><dc:Bounds x="230" y="95" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_EvaluarEquivalencia_di" bpmnElement="UT_EvaluarEquivalencia"><dc:Bounds x="410" y="95" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_End_di" bpmnElement="SP_End"><dc:Bounds x="590" y="115" width="30" height="30"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="S01_di" bpmnElement="S01"><di:waypoint x="180" y="130"/><di:waypoint x="230" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S02_di" bpmnElement="S02"><di:waypoint x="360" y="130"/><di:waypoint x="410" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S03_di" bpmnElement="S03"><di:waypoint x="540" y="130"/><di:waypoint x="590" y="130"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

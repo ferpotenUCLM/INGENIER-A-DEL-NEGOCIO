@@ -1,0 +1,67 @@
+EJERCICIO 1 : 
+
+
+1. Actores del proceso
+
+Estudiante(Actor externo): Rellena el formulario online, firma y envía la documentación requerida por correo ordinario, y subsana deficiencias si falta documentación.
+
+Administrativo de la OAA (Oficina de Admisiones Académicas)(Actor interno): Revisa la completitud del expediente, solicita subsanaciones, remite copias a la ORA, verifica la acreditación de inglés online, remite expedientes a la CAP y notifica las resoluciones finales (por email y carta ordinaria).
+
+
+Evaluador de la ORA (Oficina de Reconocimientos Académicos)(Actor interno): Comprueba la validez y equivalencia legal de los títulos académicos en papel e emite una evaluación oficial.
+
+
+Comisión Académica del Posgrado (CAP) / Responsable de la CAP (Actor interno): Revisa las solicitudes en sus sesiones periódicas (cada 2-3 semanas), aplica criterios académicos y emite las listas definitivas de admitidos y rechazados.
+
+
+Sistema de Información de Admisión(Actor tecnológico/sistema): Registra los datos introducidos en el formulario web y genera automáticamente el documento PDF para descarga.
+
+
+
+2. Clientes del proceso
+
+
+Cliente principal (externo): El Candidato a estudiante de posgrado. Es quien inicia la solicitud buscando la evaluación de su perfil para acceder a la formación universitaria.
+
+
+Cliente interno (secundario): La Comisión Académica del Posgrado (CAP) o la propia Universidad, en tanto que actúan como receptores internos de expedientes validados para garantizar que solo ingresen alumnos que cumplan los requisitos formales y académicos.
+
+3. Valor entregado
+
+
+Evaluación rigurosa, oficial y transparente de sus méritos académicos y acreditaciones.
+
+Seguridad jurídica y confirmación formal del derecho a matricularse en el programa de posgrado elegido (en caso de admisión) o la certeza de su estatus (en caso de rechazo).
+
+
+4. Resultados del proceso
+
+Resultados finales (Outcomes):
+
+Resultado Positivo (Admitido):
+Tangible: Carta oficial de confirmación enviada por correo ordinario y correo electrónico de notificación.
+
+
+Intangible: Concesión de la plaza y estado activo para formalizar la matrícula.
+
+
+Resultado Negativo (Rechazado):
+Tangible: Correo electrónico con la resolución denegatoria (por fallo en acreditación de inglés o por criterio de la CAP).
+
+
+Intangible: Cierre de la tramitación de la solicitud de admisión.
+
+
+
+Entregables/Artefactos intermedios (no son el outcome final, sino datos/documentos del flujo):
+
+Formulario PDF firmado.
+
+
+Informe de equivalencia en papel firmado por la ORA.
+
+
+Listas provisionales de selección aprobadas por la CAP.
+
+
+
