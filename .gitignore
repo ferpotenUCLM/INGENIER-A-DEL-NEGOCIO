@@ -1,0 +1,10 @@
+# claves y datos del equipo
+web.config*
+usuarios_prueba.txt
+*.bex
+# material de otros autores
+fakesmtp/
+SuiteHelp*.pdf
+# temporales
+~$*
+Thumbs.db

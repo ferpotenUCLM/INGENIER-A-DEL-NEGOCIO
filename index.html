@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rescate de fauna salvaje · Ingeniería del Negocio</title>
+<meta name="description" content="Caso práctico de Ingeniería de Negocio (UCLM): un proceso BPMN de rescate de fauna modelado, implementado y ejecutado con Bizagi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312403c'/%3E%3Cpath d='M16 6l10 10-10 10L6 16z' fill='%23f4e27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav aria-label="Principal"><div class="c"><a class="m" href="index.html">Ingeniería del Negocio</a><a href="index.html" aria-current="page">Caso práctico</a><a href="practicas.html">Prácticas y taller</a><a href="#descargas">Descargas</a><a href="https://github.com/ferpotenUCLM/INGENIER-A-DEL-NEGOCIO">Repositorio</a></div></nav>
+<header><div class="c"><h1>Rescate de fauna salvaje</h1>
+<p>Un ciudadano encuentra un animal herido y avisa. El centro decide si puede volver a la naturaleza o debe vivir en un santuario. El proceso está modelado en BPMN, implementado en Bizagi Studio y probado con cinco casos en el portal de trabajo.</p></div></header>
+<main>
+<div class="c"><div class="exp">
+ <div class="elige" role="group" aria-label="Elige un animal"><span>Sigue el camino de</span><button data-k="aguila">Águila real</button><button data-k="erizo">Erizo común</button><button data-k="lince">Lince ibérico</button><button data-k="buho">Búho real</button><button data-k="nutria">Nutria</button></div>
+ <div class="rueda" tabindex="0" role="region" aria-label="Diagrama del proceso"><div class="mapa"><img src="caso_practico_fauna/RescateFauna.png" width="3264" height="1710" alt="Diagrama BPMN del rescate: calles de coordinador, veterinario y cuidador, con el ciudadano y el proveedor como procesos externos"><svg id="via" viewBox="0 0 2576 1180" aria-hidden="true"></svg></div></div>
+ <div class="ficha" aria-live="polite"><div><h2 id="f-n"></h2><p id="f-x"></p><dl class="dato"><dt>Tratamiento</dt><dd id="f-c"></dd><dt>Pedido</dt><dd id="f-p"></dd><dt>Final</dt><dd id="f-f"></dd></dl><button class="boton" id="f-v" data-t="184">Ver este caso en el vídeo</button></div>
+ <div><div class="sub"><img id="subimg" src="caso_practico_fauna/capturas/bpmn_subproceso.jpg" alt="Subproceso Tratamiento veterinario: cirugía, material o solo reposo"><svg id="subvia" viewBox="0 0 784 423" aria-hidden="true"></svg></div><small id="subpie"></small></div></div>
+</div></div>
+
+<section id="video"><div class="c"><h2>La ejecución en vídeo</h2><p>Nueve minutos con voz y subtítulos. Está montado con capturas reales del portal; el cursor y la escritura son animados.</p>
+<video controls preload="metadata" playsinline poster="assets/portada_video.jpg" src="caso_practico_fauna/Video_RescateFauna.mp4"></video>
+<ul class="saltos"><li><button data-t="14"><b>0:14</b> El modelo</button></li><li><button data-t="101"><b>1:41</b> La implementación</button></li><li><button data-t="184"><b>3:04</b> Águila</button></li><li><button data-t="309"><b>5:09</b> Erizo</button></li><li><button data-t="351"><b>5:51</b> Lince</button></li><li><button data-t="408"><b>6:48</b> Búho</button></li><li><button data-t="470"><b>7:50</b> Nutria</button></li></ul></div></section>
+
+<section id="proceso"><div class="c"><h2>Cómo se reparte el trabajo</h2>
+<div class="tabla"><table><thead><tr><th>Participante</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td class="rol co">Coordinador</td><td>Registra el aviso. En su calle están también los correos automáticos.</td></tr>
+<tr><td class="rol ve">Veterinario</td><td>Valora al animal, lo opera si hace falta y revisa cómo evoluciona.</td></tr>
+<tr><td class="rol cu">Cuidador</td><td>Prepara el recinto y suelta al animal.</td></tr>
+<tr><td class="rol">Ciudadano (externo)</td><td>Da el aviso y recibe el correo final.</td></tr>
+<tr><td class="rol">Proveedor (externo)</td><td>Recibe el pedido de material y devuelve un número de pedido.</td></tr></tbody></table></div>
+<div class="par"><div><h3>Por qué el modelo es así</h3><ul class="l"><li><b>Nodo exclusivo</b> en las dos decisiones de sí o no: si se puede recuperar y si está apto.</li><li><b>Nodo paralelo</b> para tratar al animal y preparar el recinto a la vez.</li><li><b>Nodo inclusivo</b> dentro del tratamiento, porque puede necesitar cirugía, material, las dos cosas o ninguna.</li></ul></div>
+<div><h3>La salida por defecto es la prudente</h3><p>Si una condición no se cumple, el animal no se suelta. Los dos caminos que llevan al santuario se unen antes de avisar, así la tarea del correo no se repite.</p></div></div></div></section>
+
+<section id="implementacion"><div class="c"><h2>Cómo está construido en Bizagi Studio</h2>
+<div class="par">
+<figure><a href="caso_practico_fauna/capturas/datos_modelo.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/datos_modelo.jpg" alt="Modelo de datos en Bizagi Studio"></a><figcaption><b>Datos.</b> La entidad principal es Rescate de fauna. La especie se elige de una tabla, así no hay nombres escritos de varias formas.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/forma_regla_material.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/forma_regla_material.jpg" alt="Regla de la forma Valorar al animal"></a><figcaption><b>Formas.</b> Al marcar «Necesita material», el material, las unidades y el precio pasan a ser obligatorios.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/regla_coste.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/regla_coste.jpg" alt="Expresión que calcula el coste del material"></a><figcaption><b>Reglas.</b> Al terminar la valoración se calcula el coste: unidades por precio, o cero si no hace falta material.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/participantes_asignacion.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/participantes_asignacion.jpg" alt="Asignación de la tarea al puesto de veterinario"></a><figcaption><b>Participantes.</b> Las tareas se asignan por puesto y por carga, no por nombre. Va a quien tenga menos casos pendientes.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/integracion_mapeo_entrada.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/integracion_mapeo_entrada.jpg" alt="Datos del caso unidos con el pedido del servicio web"></a><figcaption><b>Servicio web.</b> El pedido llama al método <code>createPurchaseOrder</code> del servicio SOAP de ejemplo de Bizagi.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/integracion_correo_traslado.jpg"><img loading="lazy" src="caso_practico_fauna/capturas/integracion_correo_traslado.jpg" alt="Definición del correo de traslado"></a><figcaption><b>Correo.</b> Dos tareas de script escriben al ciudadano con los datos de su caso. En las pruebas los recibió un servidor local.</figcaption></figure>
+</div></div></section>
+
+<section id="portal"><div class="c"><h2>El caso del águila en el portal</h2>
+<div class="par">
+<figure><a href="caso_practico_fauna/capturas/ejecucion_1_registrar.png"><img loading="lazy" src="caso_practico_fauna/capturas/ejecucion_1_registrar.png" alt="Formulario Registrar aviso"></a><figcaption>El <span class="rol co">coordinador</span> registra el aviso.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/ejecucion_2_regla_material.png"><img loading="lazy" src="caso_practico_fauna/capturas/ejecucion_2_regla_material.png" alt="Formulario Valorar al animal con los campos obligatorios en rojo"></a><figcaption>El <span class="rol ve">veterinario</span> lo valora y marca que necesita material.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/ejecucion_3_revisar.png"><img loading="lazy" src="caso_practico_fauna/capturas/ejecucion_3_revisar.png" alt="Formulario Revisar evolución con el número de pedido"></a><figcaption>En la revisión ya están el número de pedido y el coste.</figcaption></figure>
+<figure><a href="caso_practico_fauna/capturas/ejecucion_5_correo.png"><img loading="lazy" src="caso_practico_fauna/capturas/ejecucion_5_correo.png" alt="Correo que recibe el ciudadano"></a><figcaption>El ciudadano recibe el correo de la suelta.</figcaption></figure>
+</div></div></section>
+
+<section id="problemas"><div class="c"><h2>Problemas y cómo se resolvieron</h2>
+<details><summary>Un animal recuperable acababa en el santuario</summary><div><p>Las flechas «Sí» y «No» comparten el primer tramo en Studio, y la condición estaba puesta en «No». Se dejó «No» como salida por defecto y la condición en «Sí».</p></div></details>
+<details><summary>El portal seguía usando la versión antigua</summary><div><p>El portal guarda en memoria la definición del proceso. Hay que cerrar IIS Express y ejecutar el proyecto otra vez después de cambiar una regla.</p></div></details>
+<details><summary>El servicio web rechazaba el mapeo</summary><div><p>Aparecía <code>All ancestor collection nodes for node 'Product' should be mapped</code>. No basta con unir los campos de cada producto: también hay que unir el nodo que contiene la lista.</p></div></details>
+<details><summary>El servidor de correo exige identificarse</summary><div><p>Gmail respondía <code>5.7.0 Authentication Required</code>. El puerto se escribe junto al servidor (<code>smtp.gmail.com:587</code>), y el usuario, la clave y el cifrado van en el archivo <code>web.config</code>.</p></div></details>
+<details><summary>El portal no guardaba por http</summary><div><p>Se cambió el proyecto a IIS Express, que usa https.</p></div></details></div></section>
+
+<section id="descargas"><div class="c"><h2>Descargas</h2>
+<div class="tabla"><table><thead><tr><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><a href="caso_practico_fauna/E1_Informe_RescateFauna.pdf">Informe (PDF)</a> · <a href="caso_practico_fauna/E1_Informe_RescateFauna.docx" download>Word</a></td><td>Memoria del caso práctico, 10 páginas.</td></tr>
+<tr><td><a href="caso_practico_fauna/RescateFauna.bpm" download>RescateFauna.bpm</a> · <a href="caso_practico_fauna/RescateFauna.bpmn" download>BPMN</a></td><td>Modelo para Bizagi Modeler y en el formato estándar.</td></tr>
+<tr><td><a href="caso_practico_fauna/Video_RescateFauna.mp4" download>Video_RescateFauna.mp4</a></td><td>El vídeo de esta página, 90 MB.</td></tr>
+<tr><td><a href="caso_practico_fauna/GUION_video.txt">Guion del vídeo</a></td><td>Texto completo con los tiempos.</td></tr>
+<tr><td><a href="caso_practico_fauna/LEEME_gmail.txt">Configurar Gmail</a></td><td>Pasos para que el proceso envíe correos reales.</td></tr></tbody></table></div>
+<p class="nota"><b>Pendiente:</b> falta una prueba de envío con un servidor de correo real. El requisito opcional de completar la tarea manual por correo no está implementado.</p></div></section>
+</main>
+<footer><div class="c">Fernando Potenciano Santiago · Ingeniería de Negocio, Grado en Ingeniería Informática, UCLM. El centro y los casos son ficticios.</div></footer>
+<script src="assets/app.js"></script></body></html>

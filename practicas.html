@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prácticas y taller · Ingeniería del Negocio</title>
+<meta name="description" content="Prácticas 1 a 7 de Ingeniería de Negocio (UCLM) y taller «Mi primer proceso» con Bizagi: solicitud de vacaciones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312403c'/%3E%3Cpath d='M16 6l10 10-10 10L6 16z' fill='%23f4e27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav aria-label="Principal"><div class="c"><a class="m" href="index.html">Ingeniería del Negocio</a><a href="index.html">Caso práctico</a><a href="practicas.html" aria-current="page">Prácticas y taller</a><a href="#descargas">Descargas</a><a href="https://github.com/ferpotenUCLM/INGENIER-A-DEL-NEGOCIO">Repositorio</a></div></nav>
+<header style="padding-bottom:2.6rem"><div class="c"><h1>Solicitud de vacaciones, paso a paso</h1>
+<p>Las siete prácticas construyen un mismo proceso en Bizagi: un empleado pide vacaciones, su supervisor decide y Recursos Humanos las registra. Cada práctica añade una pieza.</p></div></header>
+<main>
+<section><div class="c"><h2>Qué se aprende en cada práctica</h2>
+<details open><summary>Práctica 1 <span>Modelar datos</span></summary><div><p>Se crea la entidad de la solicitud y se relaciona con los usuarios de Bizagi. La dificultad principal fue la entidad WFUSER.</p></div></details>
+<details><summary>Práctica 2 <span>Formularios</span></summary><div><p>Cada tarea tiene su formulario. Lo menos evidente fue el uso de las propiedades Editable y Requerido.</p></div></details>
+<details><summary>Práctica 3 <span>Reglas de negocio</span></summary><div><p>La condición no se pone en el rombo, sino en cada flecha que sale de él, y tiene que dar verdadero o falso.</p><p>El solicitante se rellena solo con <code>&lt;SolicitudVacaciones.Empleado&gt; = Me.Case.Creator.Id</code>. Va en «On Enter»: en «On Exit» el formulario se abriría con el campo vacío.</p></div></details>
+<details><summary>Práctica 4 <span>Asignación de trabajo</span></summary><div><p>Para asignar una tarea a un cargo, el cargo debe existir antes en el organigrama. Para que la reciba quien creó el caso hace falta una expresión, <code>Case Creator</code>, porque cambia cada vez.</p></div></details>
+<details><summary>Práctica 5 <span>Servicio web</span></summary><div><p>El servicio de ejemplo de Bizagi está ahora en <code>https://legacy.bizagi.com/ESB/ESBServices.asmx</code>; la dirección de la guía ya no funciona. El método <code>verifyAvailableVacationDays</code> recibe el <code>userName</code> del empleado y devuelve los días disponibles.</p>
+<div class="par"><figure><a href="taller_mi_primer_proceso/capturas/p5_2_entrada.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p5_2_entrada.jpg" alt="Mapeo de entrada del servicio web"></a><figcaption>Entrada: el <code>userName</code> del empleado.</figcaption></figure><figure><a href="taller_mi_primer_proceso/capturas/p5_3_salida.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p5_3_salida.jpg" alt="Mapeo de salida del servicio web"></a><figcaption>Salida: los días disponibles.</figcaption></figure></div></div></details>
+<details><summary>Práctica 6 <span>Ejecución en el portal</span></summary><div><p>El portal abría por http, pero no guardaba los casos: hay que entrar por la dirección https que crea Studio. Además, el empleado necesita tener jefe y el asistente su cargo; si falta algo, la tarea se crea pero no aparece en la bandeja esperada.</p>
+<div class="par"><figure><a href="taller_mi_primer_proceso/capturas/p6_1_bandeja_supervisor_grande.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p6_1_bandeja_supervisor_grande.jpg" alt="Bandeja del supervisor"></a><figcaption>La solicitud llega a la bandeja del supervisor.</figcaption></figure><figure><a href="taller_mi_primer_proceso/capturas/p6_2_aprueba_grande.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p6_2_aprueba_grande.jpg" alt="El supervisor aprueba la solicitud"></a><figcaption>El supervisor la aprueba.</figcaption></figure></div></div></details>
+<details><summary>Práctica 7 <span>Mejoras y errores</span></summary><div><p>Al rechazar una solicitud, el motivo pasa a ser obligatorio y el empleado recibe un correo automático.</p></div></details>
+</div></section>
+
+<section id="correo"><div class="c"><h2>Por qué no salía el correo</h2><p>En la práctica 7 el envío fallaba. Se fue cambiando una sola cosa cada vez hasta encontrar la causa.</p>
+<div class="tabla"><table><thead><tr><th>Servidor</th><th>Puerto</th><th>Resultado</th><th>Qué indica</th></tr></thead><tbody>
+<tr><td>Office 365</td><td>25</td><td>Tiempo de espera agotado</td><td>El puerto está bloqueado desde esa red.</td></tr>
+<tr><td>Office 365</td><td>587</td><td><code>5.7.57 Client not authenticated</code></td><td>Contesta, pero falta identificarse.</td></tr>
+<tr><td>Gmail</td><td>587</td><td><code>5.7.0 Authentication Required</code></td><td>Lo mismo: no es cosa de un proveedor.</td></tr>
+<tr><td>Relay de la UCLM, desde fuera</td><td>25</td><td>No se encuentra el servidor</td><td>Solo se puede usar desde la red de la universidad.</td></tr>
+<tr><td>fakeSMTP, en el propio equipo</td><td>25</td><td>Correo recibido</td><td>El proceso está bien; el fallo es externo.</td></tr></tbody></table></div>
+<div class="par"><figure><a href="taller_mi_primer_proceso/capturas/p7_9_smtp_gmail.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p7_9_smtp_gmail.jpg" alt="Configuración del servidor SMTP de Gmail en Bizagi Studio"></a><figcaption>El servidor se configura en el entorno de Studio.</figcaption></figure><figure><a href="taller_mi_primer_proceso/capturas/p7_14_fakesmtp_recibido.jpg"><img loading="lazy" src="taller_mi_primer_proceso/capturas/p7_14_fakesmtp_recibido.jpg" alt="fakeSMTP muestra el correo recibido"></a><figcaption>fakeSMTP recibe el aviso de rechazo.</figcaption></figure></div>
+<p>La prueba desde dentro de la red de la UCLM no se ha hecho.</p></div></section>
+
+<section id="admision"><div class="c"><h2>Primer modelo: admisión a un máster</h2><p>Antes del rescate de fauna se modeló la admisión de estudiantes a un máster universitario. Se conserva como ejercicio de modelado; el caso práctico final es el de fauna.</p>
+<figure style="margin-top:1.2rem"><a href="admision_posgrado/AdmisionPosgrado.png"><img loading="lazy" src="admision_posgrado/AdmisionPosgrado.png" width="3904" height="2010" alt="Diagrama BPMN de la admisión a un máster universitario"></a><figcaption>Intervienen el estudiante, dos oficinas y la comisión académica. Pulsa la imagen para verla a tamaño completo.</figcaption></figure></div></section>
+
+<section id="descargas"><div class="c"><h2>Descargas</h2><div class="tabla"><table><thead><tr><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><a href="entrega_practicas/Practicas_1_a_7_corregidas.pdf">Prácticas 1 a 7 (PDF)</a> · <a href="entrega_practicas/Practicas_1_a_7_corregidas.docx" download>Word</a></td><td>Formularios de entrega con respuestas y capturas.</td></tr>
+<tr><td><a href="taller_mi_primer_proceso/SolicitudVacaciones.bpm" download>SolicitudVacaciones.bpm</a> · <a href="taller_mi_primer_proceso/SolicitudVacaciones.bpmn" download>BPMN</a></td><td>Modelo del taller «Mi primer proceso».</td></tr>
+<tr><td><a href="admision_posgrado/AdmisionPosgrado.bpm" download>AdmisionPosgrado.bpm</a> · <a href="admision_posgrado/AdmisionPosgrado.bpmn" download>BPMN</a></td><td>Modelo de admisión a un máster.</td></tr>
+<tr><td><a href="https://github.com/ferpotenUCLM/INGENIER-A-DEL-NEGOCIO/blob/main/admision_posgrado/GUIA_IMPLEMENTACION_BIZAGI.md">Guía de implementación</a> · <a href="admision_posgrado/EJERCICIO_1.txt">Ejercicio 1</a></td><td>Notas de la admisión a un máster.</td></tr></tbody></table></div></div></section>
+</main>
+<footer><div class="c">Fernando Potenciano Santiago · Ingeniería de Negocio, Grado en Ingeniería Informática, UCLM.</div></footer></body></html>
