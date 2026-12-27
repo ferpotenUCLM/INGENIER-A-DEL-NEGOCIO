@@ -1,0 +1,124 @@
+﻿GUION DEL VÍDEO: RESCATE DE FAUNA SALVAJE
+Duración: 09:11
+
+
+1. PRESENTACIÓN
+
+[00:00] (Proceso) Este vídeo muestra cómo un centro de fauna salvaje gestiona el rescate de un animal con Bizagi.
+[00:05] (Proceso) Primero veremos el modelo, después cómo se ha construido y, por último, cinco rescates completos en el portal de trabajo.
+
+2. EL MODELO DEL PROCESO
+
+[00:14] (Proceso) El proceso empieza cuando un ciudadano avisa de un animal herido. Puede acabar de dos maneras: el animal vuelve a la naturaleza o se queda en un santuario.
+[00:24] (Proceso) Trabajan tres puestos, uno en cada calle: el coordinador, el veterinario y el cuidador.
+[00:31] (Proceso) La colaboración está en las dos cajas de fuera. El ciudadano y el proveedor son procesos externos que intercambian mensajes con el centro.
+[00:40] (Proceso) El coordinador registra el aviso y el veterinario valora al animal. El primer nodo es exclusivo: solo se sigue un camino.
+[00:49] (Proceso) Si el animal no se puede recuperar, una tarea de script avisa por correo al ciudadano y el caso termina en el santuario.
+[00:56] (Proceso) Si se puede recuperar, un nodo paralelo abre dos trabajos a la vez: el tratamiento, y la preparación del recinto, que es una tarea manual. El segundo nodo paralelo espera a los dos.
+[01:10] (Proceso) El tratamiento es un subproceso. Su nodo es inclusivo: el animal puede necesitar cirugía, material, las dos cosas, o solo reposo.
+[01:20] (Proceso) Pedir material es la tarea de servicio: manda el pedido al proveedor con un servicio web, sin que nadie tenga que hacer nada.
+[01:28] (Proceso) Después, el veterinario revisa la evolución. Si el animal está apto, el cuidador lo suelta y otro script avisa al ciudadano. Si no lo está, va al santuario.
+
+3. LA IMPLEMENTACIÓN EN BIZAGI STUDIO
+
+[01:41] (Bizagi Studio) Vamos con Bizagi Studio. En el modelo de datos, la entidad principal es Rescate de fauna, y la especie se elige de una tabla con la lista de animales.
+[01:51] (Bizagi Studio) Cada persona tiene su formulario. En el del aviso, la barra roja marca los campos obligatorios, y la fecha se escribe sola.
+[02:01] (Bizagi Studio) En la valoración hay una regla: si se necesita material, su nombre, las unidades y el precio pasan a ser obligatorios.
+[02:09] (Bizagi Studio) Las reglas de negocio deciden por dónde sigue el caso. Esta condición comprueba si el animal se puede recuperar.
+[02:17] (Bizagi Studio) Y al terminar la valoración, esta acción calcula el coste: unidades por precio, o cero si no hace falta material.
+[02:25] (Bizagi Studio) En el organigrama, el coordinador es jefe del veterinario, y el veterinario es jefe del cuidador.
+[02:32] (Bizagi Studio) Las tareas se asignan por puesto y por carga: el trabajo va a quien tenga menos casos pendientes.
+[02:38] (Bizagi Studio) El pedido usa el servicio web de ejemplo de Bizagi, con un método distinto al de las prácticas: crear una orden de compra.
+[02:46] (Bizagi Studio) Aquí se une cada dato del caso con el pedido: el material, las unidades, el precio y el coste.
+[02:54] (Bizagi Studio) Y el número de pedido que devuelve el proveedor se guarda en el caso.
+[02:58] (Bizagi Studio) Los scripts envían un correo que se completa solo con el nombre del ciudadano y los datos del animal.
+
+4. EJECUCIÓN: ÁGUILA REAL (CIRUGÍA Y MATERIAL, APTA)
+
+[03:04] (Proceso) Pasamos al portal. En el primer caso, un águila necesita cirugía y material. Se recupera y vuelve a volar libre.
+[03:13] (Coordinador) Entra el coordinador con su usuario.
+[03:18] (Coordinador) Abre un caso nuevo de Rescate de fauna. La fecha del aviso ya viene puesta.
+[03:23] (Coordinador) Elige la especie de la lista: águila real.
+[03:27] (Coordinador) Escribe dónde está el animal, qué le pasa, y el nombre y el correo de quien avisa.
+[03:33] (Coordinador) Al pulsar Siguiente, el caso pasa solo al veterinario.
+[03:37] (Veterinario) Entra el veterinario y encuentra la tarea en su bandeja.
+[03:41] (Veterinario) Abre Valorar al animal. Ve los datos del aviso, pero no puede cambiarlos.
+[03:47] (Veterinario) Indica que se puede recuperar y escribe el diagnóstico.
+[03:51] (Veterinario) Necesita cirugía y también material. Al marcarlo, los tres campos de abajo pasan a ser obligatorios.
+[03:59] (Veterinario) Pide cuatro unidades a siete euros con cincuenta.
+[04:03] (Veterinario) Al continuar, el pedido se envía solo al proveedor, y al veterinario le aparece la operación.
+[04:10] (Veterinario) Opera al animal y escribe el informe. Con esto termina el tratamiento.
+[04:15] (Cuidador) Mientras tanto, el cuidador tenía pendiente la otra rama: preparar el recinto.
+[04:21] (Cuidador) Es una tarea manual. Prepara el recinto y la da por hecha en el portal. Ahora sí, el proceso puede seguir.
+[04:30] (Veterinario) El veterinario recibe una tarea nueva: revisar la evolución.
+[04:34] (Veterinario) Aquí se ven el número de pedido que devolvió el proveedor y el coste calculado: treinta euros.
+[04:40] (Veterinario) El águila vuela con normalidad, así que la marca como apta para la suelta.
+[04:45] (Veterinario) Y envía la decisión.
+[04:47] (Cuidador) El cuidador vuelve a entrar y abre la suelta del animal.
+[04:53] (Cuidador) En la línea de tiempo se ve todo lo que ha pasado y quién lo ha hecho.
+[04:57] (Cuidador) Suelta al animal, completa la tarea y el caso se cierra.
+[05:01] (Ciudadano) El ciudadano recibe este correo. Durante las pruebas los mensajes van a un servidor local.
+
+5. EJECUCIÓN: ERIZO COMÚN (NO RECUPERABLE)
+
+[05:09] (Proceso) Segundo caso: un erizo que no se puede recuperar. Es el camino más corto.
+[05:15] (Coordinador) El coordinador abre un caso nuevo.
+[05:19] (Coordinador) Elige la especie y completa los datos del aviso.
+[05:26] (Coordinador) Lo envía y le llega al veterinario.
+[05:29] (Veterinario) El veterinario abre la valoración.
+[05:32] (Veterinario) Marca que no se puede recuperar y explica por qué. No hacen falta ni cirugía ni material.
+[05:39] (Veterinario) Al enviarlo, el caso acaba. No hay más tareas para nadie.
+[05:44] (Ciudadano) El ciudadano recibe el aviso del traslado al santuario, con el diagnóstico.
+
+5. EJECUCIÓN: LINCE IBÉRICO (SOLO REPOSO, NO APTO)
+
+[05:51] (Proceso) Tercer caso: un lince que solo necesita reposo, pero que al final no puede volver a la naturaleza.
+[05:59] (Coordinador) El coordinador abre un caso nuevo.
+[06:02] (Coordinador) Elige la especie y completa los datos del aviso.
+[06:10] (Coordinador) Lo envía y le llega al veterinario.
+[06:12] (Veterinario) El veterinario valora al lince.
+[06:15] (Veterinario) Se puede recuperar, sin cirugía y sin material.
+[06:20] (Veterinario) El subproceso termina enseguida por la rama de solo reposo.
+[06:24] (Cuidador) El cuidador prepara el recinto.
+[06:29] (Veterinario) Con el recinto listo, el veterinario recibe la revisión.
+[06:33] (Veterinario) En la revisión anota que se ha acostumbrado a las personas y no caza. No es apto.
+[06:39] (Veterinario) Al enviarlo, el caso va al santuario.
+[06:42] (Ciudadano) Por eso el correo es el del traslado, aunque el camino haya sido otro.
+
+5. EJECUCIÓN: BÚHO REAL (SOLO CIRUGÍA, APTO)
+
+[06:48] (Proceso) Cuarto caso: un búho que solo necesita cirugía y se recupera.
+[06:56] (Coordinador) El coordinador abre un caso nuevo.
+[06:59] (Coordinador) Elige la especie y completa los datos del aviso.
+[07:07] (Coordinador) Lo envía y le llega al veterinario.
+[07:10] (Veterinario) El veterinario valora al búho.
+[07:13] (Veterinario) Marca cirugía, pero no material.
+[07:18] (Veterinario) No se hace ningún pedido. Solo aparece la operación.
+[07:22] (Veterinario) Opera al animal y completa el informe.
+[07:25] (Cuidador) El cuidador prepara el recinto.
+[07:30] (Veterinario) Con el recinto listo, el veterinario recibe la revisión.
+[07:34] (Veterinario) En la revisión, el coste es cero y no hay número de pedido. El búho está apto.
+[07:40] (Veterinario) Envía la decisión.
+[07:42] (Cuidador) El cuidador suelta al animal y el caso se cierra.
+[07:46] (Ciudadano) El ciudadano recibe la buena noticia.
+
+5. EJECUCIÓN: NUTRIA (SOLO MATERIAL, APTA)
+
+[07:50] (Proceso) Último caso: una nutria que solo necesita material.
+[07:58] (Coordinador) El coordinador abre un caso nuevo.
+[08:01] (Coordinador) Elige la especie y completa los datos del aviso.
+[08:09] (Coordinador) Lo envía y le llega al veterinario.
+[08:12] (Veterinario) El veterinario valora a la nutria.
+[08:15] (Veterinario) No necesita cirugía, pero sí material: seis unidades a tres euros con veinte.
+[08:24] (Veterinario) El pedido sale solo y no queda ninguna tarea del tratamiento.
+[08:28] (Cuidador) El cuidador prepara el recinto.
+[08:32] (Veterinario) Con el recinto listo, el veterinario recibe la revisión.
+[08:37] (Veterinario) En la revisión aparecen el pedido y el coste: diecinueve euros con veinte. La nutria está apta.
+[08:44] (Veterinario) Envía la decisión.
+[08:46] (Cuidador) El cuidador suelta al animal y el caso se cierra.
+[08:50] (Ciudadano) Y el ciudadano recibe el correo de la suelta.
+
+6. RESUMEN
+
+[08:54] (Proceso) Con estos cinco casos se han recorrido todos los caminos del proceso y sus dos finales.
+[09:02] (Proceso) El proceso incluye además dos requisitos opcionales: el subproceso de tratamiento y la colaboración con el ciudadano y el proveedor.

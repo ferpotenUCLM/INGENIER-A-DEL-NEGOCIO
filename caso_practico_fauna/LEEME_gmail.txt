@@ -1,0 +1,53 @@
+ENVIAR LOS CORREOS CON TU GMAIL
+(proyecto CentroFauna de Bizagi)
+
+El proceso ya manda correos y está probado con un servidor de pruebas en este PC.
+Falta usar tu Gmail, porque la clave solo debes escribirla tú. Son unos 10 minutos.
+
+
+1. CREA UNA CLAVE DE APLICACIÓN EN GOOGLE
+   - Entra en https://myaccount.google.com/apppasswords con tu cuenta.
+   - Pon un nombre, por ejemplo "Bizagi", y pulsa Crear.
+   - Copia la clave de 16 letras. No es tu contraseña normal.
+   - Necesitas tener activada la verificación en dos pasos. No la quites.
+
+
+2. ESCRIBE TU CORREO Y LA CLAVE EN EL PROYECTO
+   - Abre con el Bloc de notas este archivo:
+     C:\Bizagi\Projects\CentroFauna\WebApplication\web.config
+   - Con Edición > Buscar, localiza ESCRIBE_AQUI_TU_CORREO y cámbialo por tu dirección de Gmail.
+   - Busca ESCRIBE_AQUI_TU_CLAVE_DE_APLICACION y cámbialo por la clave, sin espacios.
+   - Deja las comillas como están y guarda.
+
+
+3. CAMBIA EL SERVIDOR EN BIZAGI STUDIO
+   - Abre el proyecto CentroFauna.
+   - Si Studio te pide iniciar sesión, entra con tu cuenta de Bizagi.
+   - Ve a la pestaña Configuration (arriba) y pulsa Environment.
+   - Deja marcado Enable Email.
+   - En SMTP Server escribe:  smtp.gmail.com:587
+   - En la cuenta de correo escribe tu dirección de Gmail.
+   - Pulsa OK y después Run.
+
+
+4. HAZ UN ENVÍO REAL
+   - En el portal, entra como Coordinador y abre un caso con TU correo como
+     "Correo del ciudadano".
+   - Entra como Veterinario, marca "No" en "Se puede recuperar", rellena el
+     resto y pulsa Siguiente. Es el camino más corto.
+   - Mira tu bandeja de entrada y también la carpeta de spam.
+   - Haz una captura del correo y pégala en el apartado 7 del informe.
+
+
+SI NO LLEGA
+   - "Authentication Required": el correo o la clave del paso 2 están mal, o
+     falta guardar el archivo.
+   - Studio se queda en una ventana "Sign In" en blanco: ciérrala, reinicia el PC
+     y ábrelo desde el menú Inicio.
+   - No pasa nada y no hay error: revisa el servidor del paso 3 y pulsa Run otra
+     vez.
+
+
+ANTES DE ENTREGAR
+   - No subas web.config a ningún sitio: lleva tu clave.
+   - Si ya no la necesitas, bórrala en la misma página del paso 1.
